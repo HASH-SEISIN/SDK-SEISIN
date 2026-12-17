@@ -1,0 +1,15 @@
+{
+  "name": "@seisin/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Unsigned calldata for SeisinEscrow. Does not sign and does not send.",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "test": "node --experimental-strip-types test/encode.test.ts"
+  },
+  "dependencies": {
+    "viem": "2.21.54"
+  }
+}

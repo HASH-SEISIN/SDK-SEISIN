@@ -1,0 +1,75 @@
+import { keccak256, toBytes } from "viem";
+
+/** Robinhood Chain. */
+export const CHAIN_ID = 4663;
+
+/** Bridged TAO. ERC-20, 18 decimals. */
+export const TAO_ADDRESS = "0xf3081494B87e8D5fb7960f066E931D1D0e6E3d67";
+
+/** SeisinEscrow on chain 4663. */
+export const ESCROW_ADDRESS = "0x8c825f208348ac3f25176484ba6a416d0c7417a7";
+
+export const TAO_DECIMALS = 18;
+
+const SIGNATURES = {
+  open: "open(address,uint256,bytes32,uint64)",
+  release: "release(uint256)",
+  decline: "decline(uint256)",
+  refund: "refund(uint256)",
+} as const;
+
+function selectorOf(signature: string): string {
+  return keccak256(toBytes(signature)).slice(0, 10);
+}
+
+export const SELECTORS = {
+  open: selectorOf(SIGNATURES.open),
+  release: selectorOf(SIGNATURES.release),
+  decline: selectorOf(SIGNATURES.decline),
+  refund: selectorOf(SIGNATURES.refund),
+} as const;
+
+function isAddress(value: string): boolean {
+  return /^0x[0-9a-fA-F]{40}$/.test(value);
+}
+
+function isWord(value: string): boolean {
+  return /^0x[0-9a-fA-F]{64}$/.test(value);
+}
+
+function word(value: bigint, bits = 256): string {
+  if (value < 0n || value >= 1n << BigInt(bits)) {
+    throw new Error(`Value does not fit in ${bits} bits.`);
+  }
+  return value.toString(16).padStart(64, "0");
+}
+
+function utf8(value: string): Uint8Array {
+  return new TextEncoder().encode(value);
+}
+
+/** keccak256(salt ++ utf8(terms)). Salt is 32 bytes of hex. Terms are always UTF-8, even when they start with 0x. */
+export function termsHash(salt: string, terms: string): string {
+  if (!isWord(salt)) throw new Error("Salt must be 32 bytes of hex.");
+  if (!terms) throw new Error("Terms are empty.");
+  const body = utf8(terms);
+  const joined = new Uint8Array(32 + body.length);
+  joined.set(toBytes(salt));
+  joined.set(body, 32);
+  return keccak256(joined);
+}
+
+/** Calldata for open(address,uint256,bytes32,uint64). Value of the transaction is 0. */
+export function encodeOpen(payee: string, amount: bigint, hash: string, deadline: bigint): string {
+  if (!isAddress(payee)) throw new Error("Payee must be a 20-byte hex address.");
+  if (!isWord(hash)) throw new Error("Terms hash must be 32 bytes of hex.");
+  if (amount <= 0n) throw new Error("Amount must be greater than zero.");
+  if (deadline < 0n || deadline >= 1n << 64n) throw new Error("Deadline must fit in uint64.");
+  return SELECTORS.open + word(BigInt(payee)) + word(amount) + hash.slice(2).toLowerCase() + word(deadline, 64);
+}
+
+/** Calldata for release, decline, or refund. Value of the transaction is 0. */
+export function encodeClose(action: "release" | "decline" | "refund", id: bigint): string {
+  if (id < 0n) throw new Error("Claim id must be zero or greater.");
+  return SELECTORS[action] + word(id);
+}
