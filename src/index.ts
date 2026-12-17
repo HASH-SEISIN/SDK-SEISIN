@@ -9,6 +9,9 @@ export const TAO_ADDRESS = "0xf3081494B87e8D5fb7960f066E931D1D0e6E3d67";
 /** SeisinEscrow on chain 4663. */
 export const ESCROW_ADDRESS = "0x8c825f208348ac3f25176484ba6a416d0c7417a7";
 
+/** Market asset on Robinhood Chain. Not the token SeisinEscrow accounts for. */
+export const SEISIN_ADDRESS = "0x0A833a4d5943e248dd3b1e64643d2911c46f92E5";
+
 export const TAO_DECIMALS = 18;
 
 const SIGNATURES = {
@@ -68,8 +71,12 @@ export function termsHash(salt: string, terms: string): string {
 function refuseContractPayee(payee: string): void {
   const lower = payee.toLowerCase();
   if (BigInt(payee) === 0n) throw new Error("Payee is the zero address.");
-  if (lower === ESCROW_ADDRESS.toLowerCase() || lower === TAO_ADDRESS.toLowerCase()) {
-    throw new Error("Payee must not be the escrow or the token.");
+  if (
+    lower === ESCROW_ADDRESS.toLowerCase() ||
+    lower === TAO_ADDRESS.toLowerCase() ||
+    lower === SEISIN_ADDRESS.toLowerCase()
+  ) {
+    throw new Error("Payee must not be the escrow, bridged TAO, or the SEISIN market asset.");
   }
 }
 

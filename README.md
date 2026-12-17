@@ -7,9 +7,10 @@ Builds unsigned calldata for `SeisinEscrow`. The caller signs and sends it. This
 | Contract source | https://github.com/HASH-SEISIN/SEISIN |
 | Site | https://hash-seisin.xyz |
 | App | https://hash-seisin.xyz/app |
+| $SEISIN | [`0x0A833a4d5943e248dd3b1e64643d2911c46f92E5`](https://robinhoodchain.blockscout.com/address/0x0A833a4d5943e248dd3b1e64643d2911c46f92E5) |
 | License | MIT |
 
-It is not the Bittensor SDK. It does not read Finney, and it does not accept an SS58 address.
+It is not the Bittensor SDK. It does not read Finney, and it does not accept an SS58 address. It does not move `$SEISIN`. That asset is the market contract above. The calls below settle bridged TAO.
 
 ## Contract
 
@@ -31,7 +32,7 @@ It is not the Bittensor SDK. It does not read Finney, and it does not accept an 
 | `encodeClose("release" \| "decline" \| "refund", id)` | calldata for that call |
 | `encodeTermsMatch(id, terms, salt)` | calldata for `termsMatch(uint256,bytes,bytes32)` |
 
-`encodeOpen` refuses the zero address, this escrow, and this token as payee. The contract refuses the zero address. It does not refuse the other two. `release` to the escrow leaves the balance in the escrow. `release` to the token credits the token contract.
+`encodeOpen` refuses the zero address, the escrow, bridged TAO, and `$SEISIN` as payee. The contract refuses the zero address. It does not refuse the other three. `release` to the escrow leaves the TAO there. `release` to either token credits that token.
 
 `encodeApprove` and `encodeTermsMatch` match ABI encoding. The terms bytes are UTF-8, including a string that starts with `0x`.
 

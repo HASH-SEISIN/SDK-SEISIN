@@ -7,6 +7,7 @@ import {
   encodeOpen,
   encodeTermsMatch,
   ESCROW_ADDRESS,
+  SEISIN_ADDRESS,
   SELECTORS,
   TAO_ADDRESS,
   termsHash,
@@ -18,6 +19,7 @@ assert.equal(SELECTORS.decline, "0xa0355f4e");
 assert.equal(SELECTORS.refund, "0x278ecde1");
 assert.equal(SELECTORS.termsMatch, "0x0ceb3b91");
 assert.equal(APPROVE_SELECTOR, "0x095ea7b3");
+assert.equal(SEISIN_ADDRESS, "0x0A833a4d5943e248dd3b1e64643d2911c46f92E5");
 
 const release7 = "0x37bdc99b" + "0".repeat(63) + "7";
 assert.equal(encodeClose("release", 7n), release7);
@@ -44,7 +46,7 @@ assert.equal(
   "0x0ceb3b9100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000063078363136320000000000000000000000000000000000000000000000000000",
 );
 
-for (const blocked of ["0x" + "0".repeat(40), ESCROW_ADDRESS, TAO_ADDRESS]) {
+for (const blocked of ["0x" + "0".repeat(40), ESCROW_ADDRESS, TAO_ADDRESS, SEISIN_ADDRESS]) {
   assert.throws(() => encodeOpen(blocked, 1n, hash, 1_700_000_000n));
 }
 assert.throws(() => encodeApprove("0x" + "0".repeat(40), 1n));
