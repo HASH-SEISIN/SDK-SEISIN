@@ -2,6 +2,13 @@
 
 Builds unsigned calldata for `SeisinEscrow`. The caller signs and sends it. This package holds no key and sends no transaction.
 
+| | |
+|---|---|
+| Contract source | https://github.com/HASH-SEISIN/SEISIN |
+| Site | https://hash-seisin.xyz |
+| App | https://hash-seisin.xyz/app |
+| License | MIT |
+
 It is not the Bittensor SDK. It does not read Finney, and it does not accept an SS58 address.
 
 ## Contract
@@ -39,11 +46,19 @@ Selectors are the first four bytes of `keccak256` of the signature:
 | `termsMatch(uint256,bytes,bytes32)` | `0x0ceb3b91` |
 | `approve(address,uint256)` on the token | `0x095ea7b3` |
 
-`release` is the payer. `decline` is the payee. `refund` is the payer, and only after the deadline. The contract enforces that. This package only encodes the call.
+`release` is the payer. `decline` is the payee. `refund` is the payer, at or after the deadline. The contract enforces that. This package only encodes the call.
 
 ## Check
+
+From this repository:
 
 ```bash
 npm install
 npm test
+```
+
+The package is marked `private`, so it is not published to the npm registry. Another project can install this repository:
+
+```bash
+npm install github:HASH-SEISIN/SDK-SEISIN
 ```

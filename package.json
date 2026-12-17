@@ -5,6 +5,7 @@
   "type": "module",
   "license": "MIT",
   "description": "Unsigned calldata for SeisinEscrow. Does not sign and does not send.",
+  "homepage": "https://hash-seisin.xyz",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/HASH-SEISIN/SDK-SEISIN.git"
