@@ -24,7 +24,7 @@ It is not the Bittensor SDK. It does not read Finney, and it does not accept an 
 | `encodeClose("release" \| "decline" \| "refund", id)` | calldata for that call |
 | `encodeTermsMatch(id, terms, salt)` | calldata for `termsMatch(uint256,bytes,bytes32)` |
 
-`encodeOpen` refuses the zero address, the escrow, and the token as payee. The contract refuses the zero address. It does not refuse the other two. A payee set to either one can leave the balance stuck after `release`.
+`encodeOpen` refuses the zero address, this escrow, and this token as payee. The contract refuses the zero address. It does not refuse the other two. `release` to the escrow leaves the balance in the escrow. `release` to the token credits the token contract.
 
 `encodeApprove` and `encodeTermsMatch` match ABI encoding. The terms bytes are UTF-8, including a string that starts with `0x`.
 

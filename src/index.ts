@@ -69,7 +69,7 @@ function refuseContractPayee(payee: string): void {
   const lower = payee.toLowerCase();
   if (BigInt(payee) === 0n) throw new Error("Payee is the zero address.");
   if (lower === ESCROW_ADDRESS.toLowerCase() || lower === TAO_ADDRESS.toLowerCase()) {
-    throw new Error("Payee must be a wallet. The escrow and the token would keep the balance.");
+    throw new Error("Payee must not be the escrow or the token.");
   }
 }
 
