@@ -19,8 +19,14 @@ It is not the Bittensor SDK. It does not read Finney, and it does not accept an 
 | Function | Returns |
 |---|---|
 | `termsHash(salt, terms)` | `keccak256` of the 32-byte salt followed by the UTF-8 terms |
+| `encodeApprove(spender, amount)` | calldata for the token's `approve(address,uint256)`. Use the escrow as the spender. `amount` 0 revokes |
 | `encodeOpen(payee, amount, termsHash, deadline)` | calldata for `open(address,uint256,bytes32,uint64)` |
 | `encodeClose("release" \| "decline" \| "refund", id)` | calldata for that call |
+| `encodeTermsMatch(id, terms, salt)` | calldata for `termsMatch(uint256,bytes,bytes32)` |
+
+`encodeOpen` refuses the zero address, the escrow, and the token as payee. The contract refuses the zero address. It does not refuse the other two. A payee set to either one can leave the balance stuck after `release`.
+
+`encodeApprove` and `encodeTermsMatch` match ABI encoding. The terms bytes are UTF-8, including a string that starts with `0x`.
 
 Selectors are the first four bytes of `keccak256` of the signature:
 
@@ -30,6 +36,8 @@ Selectors are the first four bytes of `keccak256` of the signature:
 | `release(uint256)` | `0x37bdc99b` |
 | `decline(uint256)` | `0xa0355f4e` |
 | `refund(uint256)` | `0x278ecde1` |
+| `termsMatch(uint256,bytes,bytes32)` | `0x0ceb3b91` |
+| `approve(address,uint256)` on the token | `0x095ea7b3` |
 
 `release` is the payer. `decline` is the payee. `refund` is the payer, and only after the deadline. The contract enforces that. This package only encodes the call.
 

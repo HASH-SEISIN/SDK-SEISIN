@@ -5,6 +5,13 @@
   "type": "module",
   "license": "MIT",
   "description": "Unsigned calldata for SeisinEscrow. Does not sign and does not send.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HASH-SEISIN/SDK-SEISIN.git"
+  },
+  "engines": {
+    "node": ">=22.6.0"
+  },
   "exports": "./src/index.ts",
   "scripts": {
     "test": "node --experimental-strip-types test/encode.test.ts"
