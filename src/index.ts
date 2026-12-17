@@ -38,6 +38,39 @@ export const SELECTORS = {
 
 export const APPROVE_SELECTOR = selectorOf(APPROVE_SIGNATURE);
 
+const READ_SIGNATURES = {
+  locked: "locked()",
+  outstanding: "outstanding()",
+  nextId: "nextId()",
+  booksMatch: "booksMatch()",
+  token: "token()",
+  tao: "TAO()",
+  claims: "claims(uint256)",
+} as const;
+
+/** Calldata for the views. A zero-argument view is only its selector. */
+export const READ_SELECTORS = {
+  locked: selectorOf(READ_SIGNATURES.locked),
+  outstanding: selectorOf(READ_SIGNATURES.outstanding),
+  nextId: selectorOf(READ_SIGNATURES.nextId),
+  booksMatch: selectorOf(READ_SIGNATURES.booksMatch),
+  token: selectorOf(READ_SIGNATURES.token),
+  tao: selectorOf(READ_SIGNATURES.tao),
+  claims: selectorOf(READ_SIGNATURES.claims),
+} as const;
+
+const CLAIM_STATES = ["None", "Open", "Released", "Refunded"] as const;
+export type ClaimState = (typeof CLAIM_STATES)[number];
+
+export type DecodedClaim = {
+  payer: string;
+  payee: string;
+  amount: bigint;
+  termsHash: string;
+  deadline: bigint;
+  state: ClaimState;
+};
+
 function isAddress(value: string): boolean {
   return /^0x[0-9a-fA-F]{40}$/.test(value);
 }
@@ -116,4 +149,54 @@ export function encodeTermsMatch(id: bigint, terms: string, salt: string): strin
 export function encodeClose(action: "release" | "decline" | "refund", id: bigint): string {
   if (id < 0n) throw new Error("Claim id must be zero or greater.");
   return SELECTORS[action] + word(id);
+}
+
+/** Calldata for claims(uint256). The caller sends it with eth_call. */
+export function encodeClaim(id: bigint): string {
+  if (id < 0n) throw new Error("Claim id must be zero or greater.");
+  return READ_SELECTORS.claims + word(id);
+}
+
+function wordsOf(data: string, count: number): bigint[] {
+  if (!/^0x[0-9a-fA-F]*$/.test(data)) throw new Error("Return data must be hex.");
+  const body = data.slice(2).toLowerCase();
+  if (body.length !== 64 * count) throw new Error(`Return data must be ${count} words.`);
+  return Array.from({ length: count }, (_, index) => BigInt(`0x${body.slice(index * 64, (index + 1) * 64)}`));
+}
+
+/** One ABI word: locked, outstanding, or nextId. */
+export function decodeWord(data: string): bigint {
+  const [value] = wordsOf(data, 1);
+  return value;
+}
+
+/** One ABI bool. Only 0 and 1 are accepted. */
+export function decodeBool(data: string): boolean {
+  const value = decodeWord(data);
+  if (value !== 0n && value !== 1n) throw new Error("Return data is not a bool.");
+  return value === 1n;
+}
+
+/** One ABI address, lowercase hex. */
+export function decodeAddress(data: string): string {
+  const value = decodeWord(data);
+  if (value >= 1n << 160n) throw new Error("Return data is not an address.");
+  return `0x${value.toString(16).padStart(40, "0")}`;
+}
+
+/** The six words claims(uint256) returns. State None means that id was never opened. */
+export function decodeClaim(data: string): DecodedClaim {
+  const [payer, payee, amount, terms, deadline, state] = wordsOf(data, 6);
+  if (payer >= 1n << 160n || payee >= 1n << 160n) throw new Error("Claim address is out of range.");
+  if (deadline >= 1n << 64n) throw new Error("Claim deadline does not fit in uint64.");
+  if (state > 3n) throw new Error("Claim state is out of range.");
+  const name = CLAIM_STATES[Number(state)];
+  return {
+    payer: `0x${payer.toString(16).padStart(40, "0")}`,
+    payee: `0x${payee.toString(16).padStart(40, "0")}`,
+    amount,
+    termsHash: `0x${terms.toString(16).padStart(64, "0")}`,
+    deadline,
+    state: name,
+  };
 }

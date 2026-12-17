@@ -1,6 +1,6 @@
 # Seisin SDK
 
-Builds unsigned calldata for `SeisinEscrow`. The caller signs and sends it. This package holds no key and sends no transaction.
+Builds unsigned calldata for `SeisinEscrow`, and decodes the bytes a view call returns. The caller signs and sends. This package holds no key and sends no transaction.
 
 | | |
 |---|---|
@@ -31,6 +31,9 @@ It is not the Bittensor SDK. It does not read Finney, and it does not accept an 
 | `encodeOpen(payee, amount, termsHash, deadline)` | calldata for `open(address,uint256,bytes32,uint64)` |
 | `encodeClose("release" \| "decline" \| "refund", id)` | calldata for that call |
 | `encodeTermsMatch(id, terms, salt)` | calldata for `termsMatch(uint256,bytes,bytes32)` |
+| `encodeClaim(id)` | calldata for `claims(uint256)` |
+| `READ_SELECTORS.locked` and the other zero-argument views | the selector itself: `outstanding`, `nextId`, `booksMatch`, `token`, `TAO` |
+| `decodeWord`, `decodeBool`, `decodeAddress`, `decodeClaim` | the ABI words those views return |
 
 `encodeOpen` refuses the zero address, the escrow, bridged TAO, and `$SEISIN` as payee. The contract refuses the zero address. It does not refuse the other three. `release` to the escrow leaves the TAO there. `release` to either token credits that token.
 
@@ -46,8 +49,17 @@ Selectors are the first four bytes of `keccak256` of the signature:
 | `refund(uint256)` | `0x278ecde1` |
 | `termsMatch(uint256,bytes,bytes32)` | `0x0ceb3b91` |
 | `approve(address,uint256)` on the token | `0x095ea7b3` |
+| `locked()` | `0xcf309012` |
+| `outstanding()` | `0xe50d33e3` |
+| `nextId()` | `0x61b8ce8c` |
+| `booksMatch()` | `0x4c5c3276` |
+| `token()` | `0xfc0c546a` |
+| `TAO()` | `0x16e17852` |
+| `claims(uint256)` | `0xa888c2cd` |
 
-`release` is the payer. `decline` is the payee. `refund` is the payer, at or after the deadline. The contract enforces that. This package only encodes the call.
+`release` is the payer. `decline` is the payee. `refund` is the payer, at or after the deadline. The contract enforces that. This package encodes the call and decodes what a view returns. It does not send either one.
+
+`decodeClaim` returns state `None` when that id was never opened. The deadline is a `bigint`, because a `uint64` does not fit in a JavaScript number.
 
 ## Check
 
